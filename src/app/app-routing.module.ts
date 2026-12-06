@@ -1,5 +1,6 @@
 import {NgModule} from '@angular/core';
 import {RouterModule, Routes} from '@angular/router';
+import {AuthGuard} from "./share/guards/auth.guard";
 import {TopicTestCreateComponent} from "./topic-test/topic-test-create/topic-test-create.component";
 import {TestCreateComponent} from "./test/test-create/test-create.component";
 import {LessonDetailComponent} from "./lesson/lesson-detail/lesson-detail.component";
@@ -31,64 +32,64 @@ const routes: Routes = [
     path: 'login', component: LoginComponent,
   },
   {
-    path: 'adminPage', component: AdminPageComponent,
+    path: 'adminPage', component: AdminPageComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'register', component: RegisterComponent,
+    path: 'register', component: RegisterComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'detailUser/:id', component: UserDetailComponent,
+    path: 'detailUser/:id', component: UserDetailComponent, canActivate: [AuthGuard],
   },
   {
     path: 'detailCourse/:id', component: CourseDetailComponent,
   },
   {
-    path: 'updateCourse/:id', component: CourseUpdateComponent,
+    path: 'updateCourse/:id', component: CourseUpdateComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'createCourse', component: CourseCreateComponent,
+    path: 'createCourse', component: CourseCreateComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'createLesson/:id', component: LessonCreateComponent,
+    path: 'createLesson/:id', component: LessonCreateComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'updateLesson/:id', component: LessonUpdateComponent,
+    path: 'updateLesson/:id', component: LessonUpdateComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'detailLesson/:id', component: LessonDetailComponent,
+    path: 'detailLesson/:id', component: LessonDetailComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'testCreate/:idLesson', component: TestCreateComponent,
+    path: 'testCreate/:idLesson', component: TestCreateComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'topicTestCreate/:idLesson', component: TopicTestCreateComponent,
+    path: 'topicTestCreate/:idLesson', component: TopicTestCreateComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'topicTestDetail/:id', component: TopicTestComponent,
+    path: 'topicTestDetail/:id', component: TopicTestComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'summary', component: SummaryComponent,
+    path: 'summary', component: SummaryComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'tuition', component: TuitionComponent,
+    path: 'tuition', component: TuitionComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'bill', component: SendBillComponent,
+    path: 'bill', component: SendBillComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'lessonPlan', component: LessonPlanComponent,
+    path: 'lessonPlan', component: LessonPlanComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'departmentCreate', component: DepartmentCreateComponent,
+    path: 'departmentCreate', component: DepartmentCreateComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'departmentPage', component: DepartmentPageComponent,
+    path: 'departmentPage', component: DepartmentPageComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'notificationPage', component: NotificationPageComponent,
+    path: 'notificationPage', component: NotificationPageComponent, canActivate: [AuthGuard],
   },
   {
-    path: 'profileUser/:id', component: ProfileComponent,
+    path: 'profileUser/:id', component: ProfileComponent, canActivate: [AuthGuard],
   },
 ];
 

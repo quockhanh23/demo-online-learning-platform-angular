@@ -24,12 +24,13 @@ export class AdminService {
 
   getAllUser(page: any, size: any, searchText: string, idUserLogin: any): Observable<PageUser> {
     return this.http.get<PageUser>(API_URL +
-      `/getAllUser?idUserLogin=${idUserLogin}&page=${page}&size=${size}&searchText=${searchText}`)
+      `/getAllUser?idUserLogin=${idUserLogin}&page=${page}&size=${size}&searchText=${encodeURIComponent(searchText ?? "")}`)
   }
 
-  getAllUserByRole(page: any, size: any, role: string, idUserLogin: any): Observable<PageUser> {
+  getAllUserByRole(page: any, size: any, role: string, idUserLogin: any, searchText: string = ""): Observable<PageUser> {
     return this.http.get<PageUser>(API_URL +
-      `/getAllUserByRole?idUserLogin=${idUserLogin}&page=${page}&size=${size}&role=${role}`)
+      `/getAllUserByRole?idUserLogin=${idUserLogin}&page=${page}&size=${size}&role=${role}` +
+      `&searchText=${encodeURIComponent(searchText ?? "")}`)
   }
 
   getAllUserByDepartment(page: any, size: any, idDepartment: string, idUserLogin: any): Observable<PageUser> {

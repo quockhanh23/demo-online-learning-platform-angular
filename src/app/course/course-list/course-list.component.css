@@ -1,57 +1,32 @@
-.checked {
-  color: orange;
+.min-w-0 {
+  min-width: 0;
 }
 
-.rate {
-  border-bottom-right-radius: 12px;
-  border-bottom-left-radius: 12px;
+.course-item .card-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.rating {
-  display: flex;
-  flex-direction: row-reverse;
-  justify-content: right
+.course-cover {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius);
+  background: var(--neutral-soft);
 }
 
-.rating > input {
-  display: none
+.lesson-card .card-img-top {
+  height: 130px;
 }
 
-.rating > label {
-  position: relative;
-  width: 1em;
-  font-size: 30px;
-  font-weight: 300;
-  color: #FFD600;
-  cursor: pointer
+.welcome {
+  text-align: center;
+  padding: 24px;
 }
 
-.rating > label::before {
-  content: "\2605";
-  position: absolute;
-  opacity: 0
+.welcome-img {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: var(--radius);
 }
-
-.rating > label:hover:before,
-.rating > label:hover ~ label:before {
-  opacity: 1 !important
-}
-
-.rating > input:checked ~ label:before {
-  opacity: 1
-}
-
-.rating:hover > input:checked ~ label:before {
-  opacity: 0.4
-}
-
-.rating-submit {
-  border-radius: 15px;
-  color: #fff;
-  height: 49px;
-}
-
-.rating-submit:hover {
-  color: #fff;
-}
-

@@ -1,7 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {DepartmentService} from "../../service/department.service";
 import {FormBuilder, FormControl, FormGroup, Validators} from "@angular/forms";
-import {whitespaceValidator} from "../../app.component";
+import {apiErrorMessage, whitespaceValidator} from "../../app.component";
 import {Router} from "@angular/router";
 
 @Component({
@@ -12,7 +12,8 @@ import {Router} from "@angular/router";
 export class DepartmentCreateComponent implements OnInit {
 
   idUserLogin?: any
-  title = ""
+  title = "Tạo mới bộ môn"
+  messageError?: string
 
   departmentForm: FormGroup = this.formBuilder.group({
     name: new FormControl('', [Validators.required, whitespaceValidator()]),
@@ -30,12 +31,15 @@ export class DepartmentCreateComponent implements OnInit {
 
   createDepartment() {
     if (this.idUserLogin == null) return
+    this.messageError = undefined
     let obj = {
       name: this.departmentForm.value.name,
       description: this.departmentForm.value.description
     }
     this.departmentService.createDepartment(obj, this.idUserLogin).subscribe(() => {
       this.router.navigate(['/departmentPage']).then()
+    }, error => {
+      this.messageError = apiErrorMessage(error, "Tạo bộ môn thất bại")
     })
   }
 }

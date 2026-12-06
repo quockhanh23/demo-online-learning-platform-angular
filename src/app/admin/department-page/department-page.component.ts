@@ -13,7 +13,6 @@ export class DepartmentPageComponent implements OnInit {
   title = "Quản lý bộ môn"
   idUserLogin?: any
   size: number | undefined = 0
-  height = "height: 500px"
   pageDepartment?: PageDepartment
   departments?: Department[]
 
@@ -39,12 +38,6 @@ export class DepartmentPageComponent implements OnInit {
       this.pageDepartment = rs;
       this.departments = this.pageDepartment?.content;
       this.size = this.pageDepartment?.content?.length
-      if (this.size != null && this.size <= 2) {
-        this.height = "height: 500px"
-      }
-      if (this.size != null && this.size < 5 && this.size > 2) {
-        this.height = "height: 200px"
-      }
     })
   }
 }

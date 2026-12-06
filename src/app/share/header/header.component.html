@@ -1,75 +1,90 @@
-<div style="background-color: #3f6ba4; height: 100px;">
-  <div class="row">
-    <div class="col-2" style="height: 100px">
-      <img [routerLink]="['/']" class="cursorTag"
-           style="width: 100%; height: 100%;"
-           src="../../../assets/image/harvard-university.png"
-           alt="lỗi ảnh">
-    </div>
-    <div class="col-6">
-     <span matTooltip="Quản lý chi tiết" *ngIf="isAdmin" [routerLink]="['/adminPage']"
-           style="font-size: 30px; margin-top: 30px; color: white"
-           class="material-icons hoverYellowColor cursorTag">settings</span>
-    </div>
-    <div *ngIf="idUser == null || idUser == ''" class="col-2">
-    </div>
-    <div *ngIf="idUser == null || idUser == ''" class="col-2">
-      <button [routerLink]="['/login']" style="margin-top: 30px" class="btn btn-light">Đăng nhập</button>
-    </div>
-    <div *ngIf="idUser != null && idUser != ''" class="col-2">
-      <div class="row">
-        <div class="col-1">
-          <div style="color: white; margin-top: 35px; cursor: pointer;" align="left">
-            <div class="dropdown">
-              <span matButton [matMenuTriggerFor]="menu" matTooltip="Thông báo" class="material-icons"
-                    data-toggle="dropdown">notifications_active</span>
-              <sup>
-                <span>{{countNotification}}</span>
-              </sup>
-              <mat-menu #menu="matMenu" class="ellipsis">
-                <div class="row">
-                  <div class="col-10">
-                    <button *ngIf="countNotification != 0" mat-menu-item (click)="updateAllStatus()">
-                      <sub><sub><span style="color: gray" class="material-icons">done</span></sub></sub>
-                      Đánh dấu đã đọc tất cả
-                    </button>
-                    <button *ngIf="countNotification == 0" mat-menu-item (click)="updateAllStatus()">
-                      <sub><sub><span style="color: green" class="material-icons">done</span></sub></sub>
-                      Đánh dấu đã đọc tất cả
-                    </button>
-                  </div>
-                  <div class="col-2" style="padding: 0px !important; margin-top: 10px">
-                   <span [routerLink]="['/notificationPage']"
-                         matTooltip="Xem tất cả thông báo"
-                         class="material-icons cursorTag hoverYellowColor">article</span>
-                  </div>
-                </div>
-                <span></span>
-                <div *ngFor="let noti of page?.content">
-                  <button matTooltip="{{noti?.content}}" *ngIf="noti?.status == 'INACTIVE'"
-                          mat-menu-item>{{noti?.content}}</button>
-                  <button matTooltip="{{noti?.content}}" *ngIf="noti?.status == 'ACTIVE'"
-                          style="background-color: #e7dada"
-                          (click)="updateNotification(noti?.id)" mat-menu-item>{{noti?.content}}</button>
-                </div>
-              </mat-menu>
-              <sup><sup><sup><span style="font-size: 10px">{{count}}</span></sup></sup></sup>
-            </div>
+<header class="app-header">
+  <div class="container header-inner">
+    <button type="button" class="icon-btn menu-toggle" aria-label="Menu" [attr.aria-expanded]="menuOpen"
+            (click)="menuOpen = !menuOpen">
+      <span class="material-icons">{{menuOpen ? 'close' : 'menu'}}</span>
+    </button>
+
+    <a class="brand" [routerLink]="['/']">
+      <span class="brand-logo material-icons">school</span>
+      <span class="brand-name">Học trực tuyến</span>
+    </a>
+
+    <nav class="main-nav" [class.open]="menuOpen" (click)="menuOpen = false">
+      <a [routerLink]="['/']" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+        <span class="material-icons">menu_book</span>Khóa học
+      </a>
+      <ng-container *ngIf="isStudent">
+        <a [routerLink]="['/summary']" routerLinkActive="active">
+          <span class="material-icons">insights</span>Kết quả học tập
+        </a>
+        <a [routerLink]="['/tuition']" routerLinkActive="active">
+          <span class="material-icons">payments</span>Học phí
+        </a>
+      </ng-container>
+      <a *ngIf="isTeacher" [routerLink]="['/lessonPlan']" routerLinkActive="active">
+        <span class="material-icons">edit_note</span>Soạn đề
+      </a>
+      <ng-container *ngIf="isAdmin">
+        <a [routerLink]="['/adminPage']" routerLinkActive="active">
+          <span class="material-icons">group</span>Người dùng
+        </a>
+        <a [routerLink]="['/departmentPage']" routerLinkActive="active">
+          <span class="material-icons">account_tree</span>Bộ môn
+        </a>
+        <a [routerLink]="['/bill']" routerLinkActive="active">
+          <span class="material-icons">request_quote</span>Học phí
+        </a>
+      </ng-container>
+    </nav>
+
+    <div class="header-actions">
+      <a *ngIf="idUser == null || idUser == ''" [routerLink]="['/login']" class="btn btn-light">
+        <span class="material-icons">login</span>Đăng nhập
+      </a>
+
+      <ng-container *ngIf="idUser != null && idUser != ''">
+        <button type="button" class="icon-btn notify-btn" [matMenuTriggerFor]="menu" matTooltip="Thông báo">
+          <span class="material-icons">notifications</span>
+          <span *ngIf="countNotification > 0" class="notify-badge">{{badgeText}}</span>
+        </button>
+        <mat-menu #menu="matMenu" class="notify-menu" xPosition="before">
+          <div class="notify-head" (click)="$event.stopPropagation()">
+            <span class="notify-title">Thông báo</span>
+            <span class="notify-tools">
+              <button type="button" class="icon-btn" matTooltip="Đánh dấu đã đọc tất cả"
+                      [disabled]="countNotification == 0" (click)="updateAllStatus()">
+                <span class="material-icons">done_all</span>
+              </button>
+              <button type="button" class="icon-btn" matTooltip="Xem tất cả thông báo"
+                      [routerLink]="['/notificationPage']">
+                <span class="material-icons">open_in_new</span>
+              </button>
+            </span>
           </div>
-        </div>
-        <div class="col-10">
-          <div style="color: white; margin-top: 32px; cursor: pointer" [routerLink]="['/detailUser', idUser]">
-           <span matTooltip="Thông tin cá nhân"> <sub><span class="material-icons">account_box</span></sub>&nbsp;
-            <span style="font-size: 18px">{{username}}</span></span>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div *ngIf="idUser != null && idUser != ''" class="col-2">
-      <button [routerLink]="['/login']" (click)="logout()" style="margin-top: 30px" class="btn btn-light">
-        Đăng Xuất
-      </button>
+          <div *ngIf="!latestNotifications.length" class="notify-empty">Chưa có thông báo nào</div>
+          <ng-container *ngFor="let noti of latestNotifications">
+            <button *ngIf="noti?.status == 'INACTIVE'" mat-menu-item class="notify-item"
+                    matTooltip="{{noti?.content}}">
+              <span class="notify-text">{{noti?.content}}</span>
+            </button>
+            <button *ngIf="noti?.status == 'ACTIVE'" mat-menu-item class="notify-item unread"
+                    matTooltip="{{noti?.content}}" (click)="updateNotification(noti?.id)">
+              <span class="notify-dot"></span>
+              <span class="notify-text">{{noti?.content}}</span>
+            </button>
+          </ng-container>
+        </mat-menu>
+
+        <a class="user-chip" [routerLink]="['/detailUser', idUser]" matTooltip="Thông tin cá nhân">
+          <span class="avatar">{{(username || '?').charAt(0) | uppercase}}</span>
+          <span class="user-name">{{username}}</span>
+        </a>
+
+        <button type="button" class="icon-btn" matTooltip="Đăng xuất" [routerLink]="['/login']" (click)="logout()">
+          <span class="material-icons">logout</span>
+        </button>
+      </ng-container>
     </div>
   </div>
-</div>
-
+</header>

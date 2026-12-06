@@ -1,54 +1,57 @@
 <app-header></app-header>
 <app-title [message]="title"></app-title>
-<div class="container" style="{{height}}">
-  <span [routerLink]="['/adminPage']" style="font-size: 35px; cursor: pointer;"
-        class="material-icons hoverYellowColor">arrow_back</span>
-  <div class="row" style="margin-bottom: 20px">
-    <div class="col-12">
-      <button style="margin-top: 10px; margin-left: 10px" class="btn btn-info"
-              [routerLink]="['/departmentCreate']">Tạo mới bộ môn
+<div class="container page">
+  <a class="back-link" [routerLink]="['/adminPage']"><span class="material-icons">arrow_back</span>Quản lý chung</a>
+
+  <div class="page-toolbar">
+    <h3 class="section-title mb-0"><span class="material-icons">account_tree</span>Danh sách bộ môn</h3>
+    <form class="search-box">
+      <div class="search-input">
+        <span class="material-icons">search</span>
+        <input id="search" class="form-control" type="search" placeholder="Tìm theo tên bộ môn" aria-label="Search">
+      </div>
+      <button (click)="getAllDepartment(0, 10)" class="btn btn-primary" type="submit">Tìm</button>
+      <button type="button" class="btn btn-outline-primary" [routerLink]="['/departmentCreate']">
+        <span class="material-icons">add</span>Tạo mới
       </button>
-    </div>
+    </form>
   </div>
-  <div class="row">
-    <div class="col-12">
-      <table class="table">
-        <thead>
-        <tr>
-          <th scope="col">Số thứ tự</th>
-          <th scope="col">Ngày tạo</th>
-          <th scope="col">Tên bộ môn</th>
-          <th scope="col">Trạng thái</th>
-          <th scope="col">Action</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr *ngFor="let department of departments index as i">
-          <td>{{i + 1}}</td>
-          <td>{{department?.createdDate | date: 'dd/MM/yyyy'}}</td>
-          <td>{{department?.name}}</td>
-          <td style="color: #0ba10b" *ngIf="department?.status == 'ACTIVE'">{{department?.status}}</td>
-          <td style="color: #ffc107" *ngIf="department?.status == 'INACTIVE'">{{department?.status}}</td>
-          <td>
-            <sup><sup>
-              <button mat-icon-button [matMenuTriggerFor]="menu" matTooltip="Xem các hành động">
-                <mat-icon>more_vert</mat-icon>
-              </button>
-            </sup></sup>
-          </td>
-          <mat-menu #menu="matMenu">
+
+  <div class="table-wrapper">
+    <table class="table table-hover">
+      <thead>
+      <tr>
+        <th scope="col">STT</th>
+        <th scope="col">Tên bộ môn</th>
+        <th scope="col">Ngày tạo</th>
+        <th scope="col">Trạng thái</th>
+        <th scope="col"></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let department of departments index as i">
+        <td class="text-muted">{{i + 1}}</td>
+        <td class="font-weight-bold">{{department?.name}}</td>
+        <td>{{department?.createdDate | date: 'dd/MM/yyyy'}}</td>
+        <td><span class="status-badge {{department?.status | statusClass}}">{{department?.status | statusLabel}}</span></td>
+        <td class="text-right">
+          <button type="button" class="icon-btn" [matMenuTriggerFor]="menu" matTooltip="Xem các hành động">
+            <span class="material-icons">more_vert</span>
+          </button>
+          <mat-menu #menu="matMenu" xPosition="before">
             <button mat-menu-item *ngIf="department?.status == 'ACTIVE'" (click)="action(department?.id, 'INACTIVE')">
-              <mat-icon>lock_clock</mat-icon>
-              <span>Khóa bộ môn</span>
+              <mat-icon>lock_clock</mat-icon><span>Khóa bộ môn</span>
             </button>
             <button mat-menu-item *ngIf="department?.status == 'INACTIVE'" (click)="action(department?.id, 'ACTIVE')">
-              <mat-icon>do_not_disturb_on_total_silence</mat-icon>
-              <span>Bật lại bộ môn</span>
+              <mat-icon>lock_open</mat-icon><span>Bật lại bộ môn</span>
             </button>
           </mat-menu>
-        </tr>
-        </tbody>
-      </table>
-    </div>
+        </td>
+      </tr>
+      <tr *ngIf="!departments?.length">
+        <td colspan="5" class="empty-state"><span class="material-icons">account_tree</span>Chưa có bộ môn nào</td>
+      </tr>
+      </tbody>
+    </table>
   </div>
 </div>

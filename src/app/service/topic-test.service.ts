@@ -23,6 +23,11 @@ export class TopicTestService {
     return this.http.get<TopicTestDTO>(API_URL + `/getDetailTopicTestByLesson?idLesson=${idLesson}`,)
   }
 
+  // Đề đã phát hành của bài học (dùng khi học viên làm bài, không lấy đề giáo viên đang soạn dở)
+  getPublishedTopicTestByLesson(idLesson: any): Observable<TopicTestDTO> {
+    return this.http.get<TopicTestDTO>(API_URL + `/getPublishedTopicTestByLesson?idLesson=${idLesson}`,)
+  }
+
   findById(idTopicTest: any): Observable<TopicTestDTO> {
     return this.http.get<TopicTestDTO>(API_URL + `/findById?idTopicTest=${idTopicTest}`,)
   }

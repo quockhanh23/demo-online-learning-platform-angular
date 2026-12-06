@@ -1,0 +1,24 @@
+.form-narrow {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.question-card {
+  margin-bottom: 16px;
+}
+
+.correct-field {
+  max-width: 360px;
+}
+
+.review-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 6px 16px;
+}
+
+.submit-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+}

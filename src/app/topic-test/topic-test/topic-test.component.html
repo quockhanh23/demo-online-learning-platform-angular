@@ -1,18 +1,20 @@
-<div class="container">
-  <span [routerLink]="['/']" style="font-size: 35px; cursor: pointer;"
-        class="material-icons hoverYellowColor">arrow_back</span>
-  <div class="row">
-    <h2>{{topicTest?.testName}}</h2>
-    <h2>{{topicTest?.type}}</h2>
-    <div *ngFor="let m of multipleChoiceQuestions">
-      <p>{{m?.content}}</p>
-      <p>{{m?.answer1}}</p>
-      <p>{{m?.answer2}}</p>
-      <p>{{m?.answer3}}</p>
-      <p>{{m?.answer4}}</p>
+<app-header></app-header>
+<div class="container page">
+  <a class="back-link" [routerLink]="['/']"><span class="material-icons">arrow_back</span>Quay lại</a>
+  <div class="surface mb-3">
+    <h2 class="mb-1">{{topicTest?.testName}}</h2>
+    <span class="status-badge info">{{topicTest?.type}}</span>
+  </div>
+  <div *ngFor="let m of multipleChoiceQuestions" class="surface">
+    <div class="font-weight-bold mb-2">{{m?.content}}</div>
+    <div class="d-flex flex-wrap" style="gap: 6px 24px">
+      <span><b>A.</b> {{m?.answer1}}</span>
+      <span><b>B.</b> {{m?.answer2}}</span>
+      <span><b>C.</b> {{m?.answer3}}</span>
+      <span><b>D.</b> {{m?.answer4}}</span>
     </div>
-    <div *ngFor="let e of essayQuestions">
-      <p>{{e?.content}}</p>
-    </div>
+  </div>
+  <div *ngFor="let e of essayQuestions" class="surface">
+    <div class="font-weight-bold">{{e?.content}}</div>
   </div>
 </div>

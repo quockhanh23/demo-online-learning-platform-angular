@@ -1,4 +1,4 @@
-import {Component, HostListener, OnInit} from '@angular/core';
+import {Component, HostListener, OnDestroy, OnInit} from '@angular/core';
 import {TestService} from "../../service/test.service";
 import {TopicTestService} from "../../service/topic-test.service";
 import {UserService} from "../../service/user.service";
@@ -10,6 +10,8 @@ import {EssayAnswer} from "../../model/essay-answer";
 import {EssayQuestion} from "../../model/essay-question";
 import {MultipleChoiceQuestion} from "../../model/multiple-choice-question";
 import {ActivatedRoute, Router} from "@angular/router";
+import {concat, Observable} from "rxjs";
+import {last, tap} from "rxjs/operators";
 import {UserDTO} from "../../model/user-dto";
 
 declare var bootstrap: any;
@@ -19,7 +21,7 @@ declare var bootstrap: any;
   templateUrl: './test-create.component.html',
   styleUrls: ['./test-create.component.css']
 })
-export class TestCreateComponent implements OnInit {
+export class TestCreateComponent implements OnInit, OnDestroy {
 
   message: string | undefined
   topicTestDTO?: TopicTestDTO
@@ -34,6 +36,17 @@ export class TestCreateComponent implements OnInit {
   user?: UserDTO
   myForm: FormGroup;
   display: any;
+  // Thời gian làm bài mặc định (phút), dùng khi bài làm chưa có thời gian lưu
+  readonly DEFAULT_MINUTES = 30;
+  timerId?: ReturnType<typeof setInterval>;
+  remainingSeconds = 0;
+  submitted = false;
+  // Đang gửi bài và lỗi khi nộp (tách khỏi `message` là lỗi lúc tải đề)
+  submitting = false;
+  submitError?: string;
+  // Phần đã nộp thành công: nộp lại sau khi lỗi chỉ gửi phần còn thiếu (backend từ chối nộp trùng)
+  multipleChoiceSaved = false;
+  essaySaved = false;
 
   constructor(private testService: TestService,
               private topicTestService: TopicTestService,
@@ -50,11 +63,9 @@ export class TestCreateComponent implements OnInit {
 
   @HostListener('window:beforeunload', ['$event'])
   unloadHandler(event: Event) {
-    // Gọi API lưu trạng thái, đóng WebSocket, v.v...
-    console.log('Trình duyệt đang được đóng hoặc reload.');
-    // Optionally hiển thị cảnh báo:
+    // Chỉ cảnh báo và lưu thời gian khi đang làm dở (chưa nộp)
+    if (this.submitted || this.idTest == null) return
     event.preventDefault();
-
     this.updateTime();
     // @ts-ignore
     return (event.returnValue = 'Bạn có chắc chắn muốn rời khỏi trang này?');
@@ -67,27 +78,34 @@ export class TestCreateComponent implements OnInit {
     this.getDetailTopicTest()
   }
 
+  // Lưu số phút còn lại (làm tròn lên) để mở lại trang thì làm tiếp với thời gian còn lại
   updateTime() {
-    let value = this.display.split(":")[0]
-    this.testService.updateTime(this.idTest, value).subscribe(() => {
+    if (this.submitted || this.idTest == null || this.remainingSeconds <= 0) return
+    const minutes = Math.ceil(this.remainingSeconds / 60)
+    this.testService.updateTime(this.idTest, minutes).subscribe(() => {
     })
   }
 
-  createMultipleChoiceAnswer() {
-    if (this.multipleChoiceAnswers == null) return
-    this.testService.createMultipleChoiceAnswer(this.multipleChoiceAnswers).subscribe(() => {
-    })
+  ngOnDestroy(): void {
+    // Rời trang bằng link trong app cũng phải lưu thời gian còn lại, nếu không mở lại sẽ được tính lại từ đầu
+    this.updateTime()
+    this.stopTimer()
   }
 
-  createEssayAnswer() {
-    if (this.essayAnswers == null) return
-    this.testService.createEssayAnswer(this.essayAnswers).subscribe(() => {
-    })
+  private stopTimer() {
+    if (this.timerId != null) {
+      clearInterval(this.timerId)
+      this.timerId = undefined
+    }
   }
 
   getDetailTopicTest() {
     if (this.idLesson == null) return
-    this.topicTestService.getDetailTopicTestByLesson(this.idLesson).subscribe(rsTopicTest => {
+    this.topicTestService.getPublishedTopicTestByLesson(this.idLesson).subscribe(rsTopicTest => {
+      if (rsTopicTest == null) {
+        this.message = "Bài học này chưa có đề kiểm tra"
+        return
+      }
       this.topicTestDTO = rsTopicTest
       this.userService.getDetailUser(this.idUser).subscribe(rsUser => {
         this.user = rsUser;
@@ -99,7 +117,9 @@ export class TestCreateComponent implements OnInit {
         }
         this.testService.createTest(test).subscribe(rsTest => {
           this.idTest = rsTest?.id
-          this.timer(1)
+          // Bài làm mở lại (chưa nộp) sẽ tiếp tục với số phút còn lại đã lưu
+          const savedMinutes = Number(rsTest?.time)
+          this.timer(savedMinutes > 0 ? savedMinutes : this.DEFAULT_MINUTES)
           if (this.topicTestDTO != null) {
             this.multipleChoiceQuestionList = this.topicTestDTO.multipleChoiceQuestionList
             this.essayQuestionList = this.topicTestDTO.essayQuestionList
@@ -110,14 +130,19 @@ export class TestCreateComponent implements OnInit {
             }
             if (this.essayQuestionList != null) {
               for (let i = 0; i < this.essayQuestionList?.length; i++) {
-                this.addItemEssayQuestion(this.essayQuestionList[i], test);
+                this.addItemEssayQuestion(this.essayQuestionList[i], rsTest);
               }
             }
           }
         }, error => {
-          this.message = error.error.message
+          this.message = error.error?.message || "Không tạo được bài làm"
         })
+      }, error => {
+        this.message = error.error?.message || "Không tải được thông tin người dùng"
       })
+    }, error => {
+      // Ví dụ bài học chưa có đề đã phát hành: báo lỗi thay vì hiện form trống
+      this.message = error.error?.message || "Bài học này chưa có đề kiểm tra"
     })
   }
 
@@ -147,7 +172,7 @@ export class TestCreateComponent implements OnInit {
       idStudent: this.idUser,
       idTest: test?.id,
       idTopicTest: this.topicTestDTO?.id,
-      idMultipleChoiceQuestion: essayQuestion?.id,
+      idEssayQuestion: essayQuestion?.id,
       answerEssay: []
     });
     this.essayQuestions.push(itemGroup);
@@ -164,10 +189,39 @@ export class TestCreateComponent implements OnInit {
   }
 
   onSubmit() {
+    // Chỉ nộp 1 lần (nút "Nộp bài" và hết giờ đều gọi vào đây)
+    if (this.submitted || this.submitting || this.idTest == null) return
+    this.submitting = true
+    this.submitError = undefined
+    this.stopTimer()
     this.multipleChoiceAnswers = this.myForm.value.items
     this.essayAnswers = this.myForm.value.essayQuestions
-    this.createMultipleChoiceAnswer()
-    this.createEssayAnswer()
+    // Đề không có câu trắc nghiệm / tự luận thì không gửi phần đó (backend từ chối danh sách rỗng).
+    // Gửi tuần tự, đánh dấu từng phần đã lưu để lần nộp lại chỉ gửi phần còn thiếu.
+    const requests: Observable<any>[] = []
+    if (this.multipleChoiceAnswers?.length && !this.multipleChoiceSaved) {
+      requests.push(this.testService.createMultipleChoiceAnswer(this.multipleChoiceAnswers)
+        .pipe(tap(() => this.multipleChoiceSaved = true)))
+    }
+    if (this.essayAnswers?.length && !this.essaySaved) {
+      requests.push(this.testService.createEssayAnswer(this.essayAnswers)
+        .pipe(tap(() => this.essaySaved = true)))
+    }
+    if (requests.length == 0) {
+      this.submitted = true
+      this.submitting = false
+      this.changeToDetailLessonPage()
+      return
+    }
+    // Chỉ báo "Nộp bài thành công" và quay về khi backend đã lưu xong
+    concat(...requests).pipe(last()).subscribe(() => {
+      this.submitted = true
+      this.submitting = false
+      this.changeToDetailLessonPage()
+    }, error => {
+      this.submitting = false
+      this.submitError = error.error?.message || "Nộp bài thất bại, vui lòng thử lại"
+    })
   }
 
   changeToDetailLessonPage() {
@@ -181,37 +235,28 @@ export class TestCreateComponent implements OnInit {
     }, 1500);
 
     setTimeout(() => {
-      this.router.navigate(['/detailLesson', this.idLesson]).then(rs => {
-        console.log("navigate: " + rs)
-      })
+      this.router.navigate(['/detailLesson', this.idLesson]).then()
     }, 2000);
   }
 
   timer(minute: number) {
-    console.log(minute);
-    // let minute = 1;
-    let seconds: number = minute * 60;
-    let textSec: any = "0";
-    let statSec: number = 60;
+    this.stopTimer()
+    this.remainingSeconds = minute * 60;
+    this.display = this.formatTime(this.remainingSeconds);
 
-    const prefix = minute < 10 ? "0" : "";
-
-    const timer = setInterval(() => {
-      seconds--;
-      if (statSec != 0) statSec--;
-      else statSec = 59;
-
-      if (statSec < 10) {
-        textSec = "0" + statSec;
-      } else textSec = statSec;
-
-      this.display = `${prefix}${Math.floor(seconds / 60)}:${textSec}`;
-      console.log("this.display : " + this.display);
-      if (seconds == 0) {
-        console.log("finished");
-        clearInterval(timer);
+    this.timerId = setInterval(() => {
+      this.remainingSeconds--;
+      this.display = this.formatTime(this.remainingSeconds);
+      if (this.remainingSeconds <= 0) {
+        // Hết giờ: tự nộp bài (nộp xong sẽ tự quay về trang bài học)
         this.onSubmit()
       }
     }, 1000);
+  }
+
+  private formatTime(totalSeconds: number): string {
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes < 10 ? '0' : ''}${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
   }
 }

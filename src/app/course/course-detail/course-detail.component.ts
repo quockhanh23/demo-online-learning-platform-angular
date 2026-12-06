@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, ElementRef, HostListener, OnInit, ViewChild} from '@angular/core';
 import {CourseService} from "../../service/course.service";
 import {Course} from "../../model/course";
 import {ActivatedRoute} from "@angular/router";
@@ -10,7 +10,7 @@ import {ReviewService} from "../../service/review.service";
 import {Review} from "../../model/review";
 import {AdminService} from "../../service/admin.service";
 import {PageUser} from "../../model/page-user";
-import {checkRole} from "../../app.component";
+import {checkRole, starIcons} from "../../app.component";
 import {SummaryService} from "../../service/summary.service";
 import {CompleteCourse} from "../../model/complete-course";
 
@@ -29,14 +29,22 @@ export class CourseDetailComponent implements OnInit {
   idCourse?: any
   value?: any
   sizeLessons = 0
-  first3Item?: Lesson[]
+  lessons: Lesson[] = []
   roles?: any
   rolesCheck?: any
   idUserLogin?: any
   isTeacher = false;
   isStudent = false;
   selected: any = -1
-  chunks: any[] = [];
+  hoverStar = 0
+  messageError?: string
+  stars = starIcons
+
+  // Icon của ô chọn sao: khi rê chuột thì theo vị trí chuột, còn lại theo điểm trung bình hiện tại
+  pickerIcon(s: number): string {
+    if (this.hoverStar > 0) return s <= this.hoverStar ? 'star' : 'star_border';
+    return starIcons(this.course?.rate)[s - 1];
+  }
   pageUser?: PageUser
   userDTOs?: UserDTO[]
   completeCourses?: CompleteCourse[]
@@ -63,6 +71,8 @@ export class CourseDetailComponent implements OnInit {
       this.checkCompleteCourse();
     })
     this.getDetailCourse(this.idCourse)
+    // Các thông tin theo người dùng chỉ lấy khi đã đăng nhập (trước đây gửi idUser=null làm backend lỗi 500)
+    if (this.idUserLogin == null) return
     this.courseService.checkRegister(this.idCourse, this.idUserLogin).subscribe(rs => {
       this.value = rs.value
     })
@@ -72,6 +82,7 @@ export class CourseDetailComponent implements OnInit {
   }
 
   checkCompleteCourse() {
+    if (this.idUserLogin == null) return
     this.summaryService.checkCompleteCourse(this.idUserLogin).subscribe(rs => {
       this.completeCourses = rs
       if (this.completeCourses != null) {
@@ -90,9 +101,14 @@ export class CourseDetailComponent implements OnInit {
     el?.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
+  // Chỉ học sinh đã đăng nhập mới được chấm sao khóa học đang mở
+  get canRate(): boolean {
+    return this.idUserLogin != null && this.isStudent && this.course?.status == 'ACTIVE'
+  }
+
   getStarValue(value: any) {
+    if (!this.canRate) return
     this.selected = value;
-    console.log("selected: " + value)
     this.getDetailReview(value);
   }
 
@@ -112,14 +128,19 @@ export class CourseDetailComponent implements OnInit {
         idCourse: this.idCourse,
         idUserAction: this.idUserLogin
       }
-      this.reviewService.createReview(review).subscribe(() => {
+      this.messageError = undefined
+      this.reviewService.createReview(review).subscribe(rs => {
+        this.review = rs
         this.getDetailCourse(this.idCourse)
+      }, error => {
+        this.messageError = error?.error?.message || "Không gửi được đánh giá"
       })
     }
   }
 
   getAllUserByDepartment(idDepartment: any) {
-    if (idDepartment == null) return
+    // API bắt buộc idUserLogin: khách chưa đăng nhập thì không gọi
+    if (idDepartment == null || this.idUserLogin == null) return
     this.adminService.getAllUserByDepartment(0, 6, idDepartment, this.idUserLogin).subscribe(rs => {
       this.pageUser = rs;
       this.userDTOs = this.pageUser?.content;
@@ -149,6 +170,7 @@ export class CourseDetailComponent implements OnInit {
 
   courseRegister() {
     if (this.idUserLogin == null) return
+    this.messageError = undefined
     this.courseService.registerCourse(this.idCourse, this.idUserLogin).subscribe(() => {
 
       const modalEl = document.getElementById('exampleModal');
@@ -162,27 +184,75 @@ export class CourseDetailComponent implements OnInit {
       this.courseService.checkRegister(this.idCourse, this.idUserLogin).subscribe(rs => {
         this.value = rs.value
       })
+    }, error => {
+      this.messageError = error?.error?.message || "Đăng kí khóa học thất bại"
     })
   }
 
   getAllLessonByCourse(page: any, size: any, idCourse: any) {
     const searchLesson = (document.getElementById("searchLesson") as HTMLSelectElement).value;
 
-    this.first3Item = [];
-    this.chunks = [];
+    this.lessons = [];
+    this.sizeLessons = 0;
 
     this.lessonService.getAllLessonByCourseList(idCourse, searchLesson).subscribe(rs => {
-      this.sizeLessons = rs?.length;
-      if (rs.length >= 3) {
-        this.first3Item = [rs[0], rs[1], rs[2]];
-      } else {
-        this.first3Item = rs;
-        return;
-      }
-      const remain = rs.slice(3);
-      for (let i = 0; i < remain.length; i += 3) {
-        this.chunks.push(remain.slice(i, i + 3));
-      }
+      this.lessons = rs ?? [];
+      this.sizeLessons = this.lessons.length;
+      // Chờ Angular vẽ xong các thẻ rồi mới đo lại số trang của slider
+      setTimeout(() => {
+        // Danh sách mới (vd: sau khi tìm kiếm) thì về đầu ngay, không cuộn mượt
+        this.slider?.nativeElement.scrollTo({left: 0, behavior: 'instant' as ScrollBehavior});
+        this.updateSlider();
+      });
     });
+  }
+
+  // ---------- Slider bài học ----------
+  // Trượt theo từng "trang" (bằng bề rộng khung nhìn); số thẻ mỗi trang do CSS quyết định theo kích thước màn hình
+
+  @ViewChild('slider') slider?: ElementRef<HTMLElement>;
+  slidePage = 0
+  slidePages: number[] = []
+
+  // Bước trượt của 1 trang = số thẻ nhìn thấy trọn vẹn × (bề rộng thẻ + khoảng cách)
+  private sliderMetrics() {
+    const el = this.slider?.nativeElement
+    const slides = el?.querySelectorAll<HTMLElement>('.slide')
+    if (!el || !slides?.length || !el.clientWidth) return null
+    const step = slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : slides[0].offsetWidth
+    // Thẻ cuối trong khung không có khoảng cách phía sau nên cộng thêm 1 khoảng cách trước khi chia
+    const gap = step - slides[0].offsetWidth
+    const perView = Math.max(1, Math.floor((el.clientWidth + gap + 1) / step))
+    return {el, stride: perView * step, pages: Math.ceil(slides.length / perView)}
+  }
+
+  @HostListener('window:resize')
+  updateSlider() {
+    const m = this.sliderMetrics()
+    if (!m) {
+      this.slidePages = []
+      this.slidePage = 0
+      return
+    }
+    if (m.pages != this.slidePages.length) this.slidePages = Array.from({length: m.pages}, (_, i) => i)
+    // Cuối dải thì luôn là trang cuối (trang cuối có thể ít thẻ hơn)
+    const atEnd = m.el.scrollLeft + m.el.clientWidth >= m.el.scrollWidth - 2
+    this.slidePage = atEnd ? m.pages - 1 : Math.min(Math.round(m.el.scrollLeft / m.stride), m.pages - 1)
+  }
+
+  goToSlide(index: number) {
+    const m = this.sliderMetrics()
+    if (!m) return
+    const target = Math.min(Math.max(index, 0), m.pages - 1)
+    m.el.scrollTo({left: target * m.stride, behavior: 'smooth'})
+    this.slidePage = target
+  }
+
+  prevSlide() {
+    this.goToSlide(this.slidePage - 1)
+  }
+
+  nextSlide() {
+    this.goToSlide(this.slidePage + 1)
   }
 }

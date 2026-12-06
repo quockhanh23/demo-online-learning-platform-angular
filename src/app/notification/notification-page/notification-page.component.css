@@ -1,0 +1,35 @@
+.notif-head {
+  padding: 16px 20px 12px;
+  margin-bottom: 0;
+}
+
+.notif-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+  transition: background-color .15s;
+}
+
+.notif-head + .notif-item {
+  border-top: none;
+}
+
+.notif-item:hover {
+  background: var(--surface-muted);
+}
+
+.notif-item.unread {
+  background: var(--primary-soft);
+}
+
+.notif-item.unread .notif-content {
+  font-weight: 600;
+}
+
+.notif-item:not(.unread) .icon-tile {
+  background: var(--neutral-soft);
+  color: var(--text-muted);
+}

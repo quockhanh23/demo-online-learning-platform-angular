@@ -16,7 +16,7 @@ export class DepartmentService {
 
   getAllDepartment(idUserLogin: any, page: any, size: any, status: any, searchText: string): Observable<PageDepartment> {
     return this.http.get<PageDepartment>(API_URL +
-      `/getAllDepartment?idUserLogin=${idUserLogin}&page=${page}&size=${size}&status=${status}&searchText=${searchText}`)
+      `/getAllDepartment?idUserLogin=${idUserLogin}&page=${page}&size=${size}&status=${status}&searchText=${encodeURIComponent(searchText ?? "")}`)
   }
 
   createDepartment(department: Department, idUserLogin: any): Observable<any> {

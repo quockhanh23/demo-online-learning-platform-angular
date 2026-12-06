@@ -17,7 +17,6 @@ export class LessonPlanComponent implements OnInit, OnDestroy {
 
   idUserLogin?: any
   size: number | undefined = 0
-  height = "height: 500px"
   pageDepartment?: PageDepartment
   departments?: Department[]
   selectedDepartment: any;
@@ -42,7 +41,6 @@ export class LessonPlanComponent implements OnInit, OnDestroy {
   selectDepartment(de: any) {
     this.selectedDepartment = de;
     this.idDepartment = de?.id
-    console.log("this.idDepartment: " + this.idDepartment)
   }
 
   getAllDepartment(page: any, size: any) {
@@ -52,33 +50,21 @@ export class LessonPlanComponent implements OnInit, OnDestroy {
       if (this.departments && this.departments.length > 0) {
         this.selectedDepartment = this.departments[0];
         this.idDepartment = this.departments[0]?.id
+        // Mở trang là thấy ngay khóa học của bộ môn đầu tiên, không cần bấm "Xem khóa học"
+        this.getAllCourseByDepartment(0, 10)
       }
     })
   }
 
   getAllCourseByDepartment(page: any, size: any) {
-    console.log("this.idDepartment: " + this.idDepartment)
     if (this.idDepartment == null) return
     this.courseService.getAllCourseByDepartment(page, size, "", this.idDepartment).subscribe(rs => {
       this.pageCourse = rs;
       this.size = this.pageCourse.content?.length
-      if (this.size != null) {
-        if (this.size <= 2) {
-          this.height = "height: 500px"
-        } else if (this.size < 5 && this.size > 2) {
-          this.height = "height: 200px"
-        } else {
-          this.height = ""
-        }
-      } else {
-        this.height = "height: 500px"
-      }
-      console.log("this.height: " + this.height)
     })
   }
 
   getAllLessonByCourse(idCourse: any) {
-    console.log("this.idCourse: " + idCourse)
     if (idCourse == null) return
     this.lessonService.getAllLessonByCourseList(idCourse, "").subscribe(rs => {
       this.lessons = rs

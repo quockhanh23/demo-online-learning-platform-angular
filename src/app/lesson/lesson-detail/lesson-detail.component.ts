@@ -22,7 +22,7 @@ export class LessonDetailComponent implements OnInit {
   idLesson?: any
   idUser?: any
   lesson?: Lesson
-  videoUrl!: SafeResourceUrl;
+  videoUrl?: SafeResourceUrl;
   show = false;
   testDTOS?: TestDTO[]
   testDTO?: TestDTO
@@ -53,7 +53,8 @@ export class LessonDetailComponent implements OnInit {
     })
     this.lessonService.getDetailLesson(this.idLesson).subscribe(rs => {
       this.lesson = rs
-      if (this.lesson?.sourceUrl != null) {
+      // Chỉ gắn link khi bài học có video (gắn giá trị rỗng vào iframe làm Angular báo lỗi NG0904)
+      if (this.lesson?.sourceUrl) {
         this.videoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.lesson?.sourceUrl);
       }
     })

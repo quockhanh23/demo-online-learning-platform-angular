@@ -1,7 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators} from "@angular/forms";
 import {User} from "../../model/user";
-import {whitespaceValidator} from "../../app.component";
+import {apiErrorMessage, whitespaceValidator} from "../../app.component";
 import {AdminService} from "../../service/admin.service";
 import {Router} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
@@ -27,7 +27,8 @@ export class RegisterComponent implements OnInit {
     phoneNumber: new FormControl('',),
     email: new FormControl('',),
     education: new FormControl('',),
-    role: new FormControl('',),
+    // Mặc định là học sinh để không gửi role rỗng lên backend
+    role: new FormControl('Học sinh', Validators.required),
   });
 
   constructor(private adminService: AdminService,
@@ -40,6 +41,7 @@ export class RegisterComponent implements OnInit {
   }
 
   register() {
+    this.messageError = undefined
     let user = {
       username: this.userForm.value.username,
       fullName: this.userForm.value.fullName,
@@ -57,7 +59,7 @@ export class RegisterComponent implements OnInit {
       this.router.navigate(['/adminPage']).then()
       this.dialog.open(DialogComponent)
     }, error => {
-      this.messageError = error.error.message
+      this.messageError = apiErrorMessage(error, "Tạo tài khoản thất bại")
     })
   }
 }

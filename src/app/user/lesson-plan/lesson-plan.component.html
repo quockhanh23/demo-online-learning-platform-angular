@@ -1,95 +1,91 @@
 <app-header></app-header>
 <app-title message="Soạn đề"></app-title>
-<div class="container">
-  <h2>Chọn bộ môn</h2>
-  <div class="row" style="margin-bottom: 20px">
-    <div class="dropdown">
-      <button
-        class="btn btn-secondary dropdown-toggle"
-        type="button"
-        data-toggle="dropdown"
-        aria-expanded="false">
-        {{ selectedDepartment?.name }}
-      </button>
-      <div class="dropdown-menu">
-        <button
-          class="dropdown-item"
-          type="button"
-          *ngFor="let de of departments"
-          (click)="selectDepartment(de)">
-          {{ de.name }}
-        </button>
-      </div>
+<div class="container page">
+  <div class="page-toolbar">
+    <div>
+      <h3 class="section-title mb-1"><span class="material-icons">account_tree</span>Chọn bộ môn</h3>
+      <div class="text-muted">Chọn bộ môn → khóa học → bài học để soạn đề kiểm tra</div>
     </div>
-    <button (click)="getAllCourseByDepartment(0, 10)" class="btn btn-info" type="submit"
-            style="height: 38px; margin-left: 10px">
-      <span class="material-icons">search</span></button>
-
+    <div class="d-flex align-items-center" style="gap: 8px">
+      <div class="dropdown">
+        <button class="btn btn-light dropdown-toggle dept-toggle" type="button" data-toggle="dropdown"
+                aria-expanded="false">
+          {{ selectedDepartment?.name || 'Chọn bộ môn' }}
+        </button>
+        <div class="dropdown-menu dropdown-menu-right">
+          <button class="dropdown-item" type="button" *ngFor="let de of departments"
+                  [class.active]="de?.id == selectedDepartment?.id"
+                  (click)="selectDepartment(de); lessons = undefined; getAllCourseByDepartment(0, 10)">
+            {{ de.name }}
+          </button>
+        </div>
+      </div>
+      <button (click)="lessons = undefined; getAllCourseByDepartment(0, 10)" class="btn btn-primary" type="button">
+        <span class="material-icons">search</span>Xem khóa học
+      </button>
+    </div>
   </div>
-  <div class="row" style="{{height}}">
-    <table class="table" *ngIf="lessons == null">
+
+  <!-- Danh sách khóa học của bộ môn -->
+  <div *ngIf="lessons == null" class="table-wrapper">
+    <table class="table table-hover">
       <thead>
       <tr>
-        <th scope="col">Ngày tạo</th>
         <th scope="col">Tên khóa học</th>
+        <th scope="col">Ngày tạo</th>
         <th scope="col">Trạng thái</th>
-        <th scope="col">Action</th>
+        <th scope="col" class="text-right">Thao tác</th>
       </tr>
       </thead>
       <tbody>
       <tr *ngFor="let c of pageCourse?.content">
+        <td class="font-weight-bold">{{c?.courseName}}</td>
         <td>{{c?.createdDate | date: 'dd/MM/yyyy'}}</td>
-        <td>{{c?.courseName}}</td>
-        <td>{{c?.status}}</td>
-        <td>
-          <sup><sup>
-            <button mat-icon-button [matMenuTriggerFor]="menu">
-              <mat-icon>more_vert</mat-icon>
-            </button>
-          </sup></sup>
-        </td>
-        <mat-menu #menu="matMenu">
-          <button mat-menu-item>
-            <mat-icon>visibility</mat-icon>
-            <span (click)="getAllLessonByCourse(c?.id)">Xem bài học trong khóa học</span>
+        <td><span class="status-badge {{c?.status | statusClass}}">{{c?.status | statusLabel}}</span></td>
+        <td class="text-right">
+          <button type="button" class="btn btn-light btn-sm" (click)="getAllLessonByCourse(c?.id)">
+            <span class="material-icons">visibility</span>Xem bài học
           </button>
-        </mat-menu>
+        </td>
+      </tr>
+      <tr *ngIf="!pageCourse?.content?.length">
+        <td colspan="4" class="empty-state">
+          <span class="material-icons">menu_book</span>Chọn bộ môn và bấm “Xem khóa học”
+        </td>
       </tr>
       </tbody>
     </table>
   </div>
 
-  <div class="row">
-    <table class="table" *ngIf="lessons != null">
-      <thead>
-      <tr>
-        <th scope="col">Ngày tạo</th>
-        <th scope="col">Tên khóa học</th>
-        <th scope="col">Trạng thái</th>
-        <th scope="col">Action</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr *ngFor="let c of lessons">
-        <td>{{c?.createdDate | date: 'dd/MM/yyyy'}}</td>
-        <td>{{c?.lessonName}}</td>
-        <td>{{c?.status}}</td>
-        <td>
-          <sup><sup>
-            <button mat-icon-button [matMenuTriggerFor]="menu">
-              <mat-icon>more_vert</mat-icon>
+  <!-- Danh sách bài học của khóa học đã chọn -->
+  <ng-container *ngIf="lessons != null">
+    <a class="back-link" (click)="lessons = undefined"><span class="material-icons">arrow_back</span>Danh sách khóa học</a>
+    <div class="table-wrapper">
+      <table class="table table-hover">
+        <thead>
+        <tr>
+          <th scope="col">Bài học</th>
+          <th scope="col">Ngày tạo</th>
+          <th scope="col">Trạng thái</th>
+          <th scope="col" class="text-right">Thao tác</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let c of lessons">
+          <td class="font-weight-bold">{{c?.lessonName}}</td>
+          <td>{{c?.createdDate | date: 'dd/MM/yyyy'}}</td>
+          <td><span class="status-badge {{c?.status | statusClass}}">{{c?.status | statusLabel}}</span></td>
+          <td class="text-right">
+            <button type="button" class="btn btn-primary btn-sm" [routerLink]="['/topicTestCreate', c?.id]">
+              <span class="material-icons">border_color</span>Soạn đề
             </button>
-          </sup></sup>
-        </td>
-        <mat-menu #menu="matMenu">
-          <button mat-menu-item [routerLink]="['/topicTestCreate', c?.id]">
-            <mat-icon>border_color</mat-icon>
-            <span>Soạn đề</span>
-          </button>
-        </mat-menu>
-      </tr>
-      </tbody>
-    </table>
-  </div>
+          </td>
+        </tr>
+        <tr *ngIf="!lessons?.length">
+          <td colspan="4" class="empty-state"><span class="material-icons">inbox</span>Khóa học chưa có bài học</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
 </div>
-

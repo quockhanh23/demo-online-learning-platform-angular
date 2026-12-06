@@ -2,7 +2,7 @@ import {Component, OnDestroy, OnInit} from '@angular/core';
 import {UserService} from "../../service/user.service";
 import {User} from "../../model/user";
 import {ActivatedRoute} from "@angular/router";
-import {checkRole} from "../../app.component";
+import {apiErrorMessage, checkRole} from "../../app.component";
 
 @Component({
   selector: 'app-profile',
@@ -20,7 +20,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   constructor(private userService: UserService,
               private activatedRoute: ActivatedRoute,) {
-    this.urlPage = localStorage.getItem("beforeUrl")
+    // Mở trực tiếp / tải lại trang thì không còn trang trước -> quay về trang chủ
+    this.urlPage = localStorage.getItem("beforeUrl") || '/'
     this.roles = localStorage.getItem("roles")
     this.rolesCheck = checkRole(this.roles)
   }
@@ -37,7 +38,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
     this.userService.getDetailUser(idUser).subscribe(rs => {
       this.user = rs
     }, error => {
-      this.messageError = error.error.message
+      this.messageError = apiErrorMessage(error, "Không tải được thông tin người dùng")
     })
   }
 

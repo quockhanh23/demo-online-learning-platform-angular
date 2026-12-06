@@ -16,11 +16,11 @@ export class LessonService {
   }
 
   getAllLessonByCourse(page: any, size: any, idCourse: any, searchText: string): Observable<PageLesson> {
-    return this.http.get<PageLesson>(API_URL + `/getAllLessonByCourse?page=${page}&size=${size}&idCourse=${idCourse}&searchText=${searchText}`)
+    return this.http.get<PageLesson>(API_URL + `/getAllLessonByCourse?page=${page}&size=${size}&idCourse=${idCourse}&searchText=${encodeURIComponent(searchText ?? "")}`)
   }
 
   getAllLessonByCourseList(idCourse: any, searchText: string): Observable<Lesson[]> {
-    return this.http.get<Lesson[]>(API_URL + `/getAllLessonByCourseList?idCourse=${idCourse}&searchText=${searchText}`)
+    return this.http.get<Lesson[]>(API_URL + `/getAllLessonByCourseList?idCourse=${idCourse}&searchText=${encodeURIComponent(searchText ?? "")}`)
   }
 
   createLesson(lesson: Lesson, idUser: any): Observable<any> {

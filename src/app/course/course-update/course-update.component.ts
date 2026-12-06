@@ -4,7 +4,7 @@ import {Lesson} from "../../model/lesson";
 import {FormBuilder, FormControl, FormGroup, Validators} from "@angular/forms";
 import {CourseService} from "../../service/course.service";
 import {ActivatedRoute} from "@angular/router";
-import {whitespaceValidator} from "../../app.component";
+import {apiErrorMessage, dateRangeValidator, DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH, whitespaceValidator} from "../../app.component";
 
 @Component({
   selector: 'app-course-update',
@@ -13,6 +13,9 @@ import {whitespaceValidator} from "../../app.component";
 })
 export class CourseUpdateComponent implements OnInit {
 
+  messageError?: string
+  message?: string
+
   course?: Course
   idCourse?: any
   value?: any
@@ -20,12 +23,15 @@ export class CourseUpdateComponent implements OnInit {
   roles?: any
   idUserLogin?: any
 
+  readonly nameMax = NAME_MAX_LENGTH
+  readonly descriptionMax = DESCRIPTION_MAX_LENGTH
+
   courseForm: FormGroup = this.formBuilder.group({
-    courseName: new FormControl('', [Validators.required, whitespaceValidator()]),
-    courseDescription: new FormControl(''),
-    startDate: new FormControl('', [Validators.required, whitespaceValidator()]),
-    endDate: new FormControl('', [Validators.required, whitespaceValidator()]),
-  });
+    courseName: new FormControl('', [Validators.required, whitespaceValidator(), Validators.maxLength(NAME_MAX_LENGTH)]),
+    courseDescription: new FormControl('', [Validators.maxLength(DESCRIPTION_MAX_LENGTH)]),
+    startDate: new FormControl('', [Validators.required]),
+    endDate: new FormControl('', [Validators.required]),
+  }, {validators: dateRangeValidator()});
 
   constructor(private courseService: CourseService,
               private formBuilder: FormBuilder,
@@ -43,6 +49,13 @@ export class CourseUpdateComponent implements OnInit {
   getDetailCourse(idCourse: any) {
     this.courseService.getDetailCourse(idCourse).subscribe(rs => {
       this.course = rs
+      // Điền sẵn dữ liệu hiện tại để người dùng chỉ sửa phần cần đổi
+      this.courseForm.patchValue({
+        courseName: rs?.courseName,
+        courseDescription: rs?.courseDescription,
+        startDate: rs?.startDate?.substring(0, 10),
+        endDate: rs?.endDate?.substring(0, 10),
+      })
     })
   }
 
@@ -54,8 +67,13 @@ export class CourseUpdateComponent implements OnInit {
       startDate: this.courseForm.value.startDate,
       endDate: this.courseForm.value.endDate,
     };
+    this.messageError = undefined
+    this.message = undefined
     this.courseService.updateCourse(course, this.idUserLogin).subscribe(rs => {
       this.course = rs
+      this.message = "Cập nhật khóa học thành công!"
+    }, error => {
+      this.messageError = apiErrorMessage(error, "Cập nhật khóa học thất bại")
     })
   }
 }

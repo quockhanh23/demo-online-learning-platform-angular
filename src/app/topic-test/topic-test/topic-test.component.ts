@@ -27,23 +27,22 @@ export class TopicTestComponent implements OnInit {
     this.activatedRoute.paramMap.subscribe(rs => {
       this.idTopicTest = rs.get('id')
     })
-    this.topicTestService.findById(25).subscribe(rs => {
+    if (this.idTopicTest == null) return
+    this.topicTestService.findById(this.idTopicTest).subscribe(rs => {
       this.topicTest = rs
-      console.log(JSON.stringify(this.topicTest))
-      this.idTopicTest = this.topicTest?.id
       this.getMultipleChoiceQuestion();
       this.getEssayQuestion();
     })
   }
 
   getMultipleChoiceQuestion() {
-    this.topicTestService.getMultipleChoiceQuestion(25).subscribe(rs => {
+    this.topicTestService.getMultipleChoiceQuestion(this.idTopicTest).subscribe(rs => {
       this.multipleChoiceQuestions = rs
     })
   }
 
   getEssayQuestion() {
-    this.topicTestService.getEssayQuestion(25).subscribe(rs => {
+    this.topicTestService.getEssayQuestion(this.idTopicTest).subscribe(rs => {
       this.essayQuestions = rs
     })
   }

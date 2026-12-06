@@ -18,7 +18,6 @@ export class NotificationPageComponent implements OnInit {
   pageNotification?: PageNotification
   notifications?: Notification[]
   idUserLogin?: any
-  height = 'height: 300px'
 
   constructor(private notificationService: NotificationService) {
     this.idUserLogin = localStorage.getItem("idUser")
@@ -34,14 +33,6 @@ export class NotificationPageComponent implements OnInit {
       if (this.pageNotification != null) {
         this.notifications = this.pageNotification?.content
         if (this.notifications != null) {
-          if (this.notifications?.length > 3 && this.notifications?.length < 7) {
-            let value = (40 * this.notifications?.length) + 300
-            this.height = 'height: ' + value + 'px'
-            console.log("this.height:" + this.height)
-          } else {
-            this.height = ''
-          }
-
           for (let i = 0; i < this.notifications?.length; i++) {
             let content = this.notifications[i]?.content;
             if (content != null) {
@@ -61,18 +52,18 @@ export class NotificationPageComponent implements OnInit {
     if (idNotification == null) return
     this.notificationService.updateNotification(idNotification).subscribe(() => {
       this.getAllNotificationPage(this.currentPage, 10);
+      this.notificationService.changed.next()
     })
   }
 
+  // Đánh dấu đã đọc mọi thông báo chưa đọc của người dùng (trước đây chỉ trang đang xem)
   updateAllStatus() {
-    let ids = []
-    if (this.notifications != null) {
-      for (let i = 0; i < this.notifications.length; i++) {
-        ids.push(this.notifications[i].id)
-      }
-    }
-    this.notificationService.updateAllStatus(ids).subscribe(() => {
-      this.getAllNotificationPage(this.currentPage, 10)
+    this.notificationService.getUnreadIds(this.idUserLogin).subscribe(ids => {
+      if (!ids.length) return
+      this.notificationService.updateAllStatus(ids).subscribe(() => {
+        this.getAllNotificationPage(this.currentPage, 10)
+        this.notificationService.changed.next()
+      })
     })
   }
 
@@ -94,16 +85,11 @@ export class NotificationPageComponent implements OnInit {
   }
 
   nextPage() {
-    if (this.pageNotification?.content == null || this.pageNotification?.content.length == 0) return
-    if (this.currentPage != null && (this.currentPage + 1)
-      // @ts-ignore
-      * this.pageNotification?.page?.number < this.pageNotification?.page?.totalElements) {
+    const totalPages = this.pageNotification?.page?.totalPages ?? 0
+    if (this.currentPage != null && this.currentPage + 1 < totalPages) {
       this.currentPage++;
       this.currentPageAddOne = this.currentPage + 1
       this.getAllNotificationPage(this.currentPage, 10);
-      this.currentNumber = this.currentPage + 1
-      this.previousPageNumber = this.currentPage
-      this.nextPageNumber = this.currentPage + 2
     }
   }
 }

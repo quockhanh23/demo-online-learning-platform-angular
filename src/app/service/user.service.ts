@@ -23,8 +23,8 @@ export class UserService {
     return this.http.post<User>(API_URL + `/login`, user)
   }
 
-  updateUser(user: Object, token: any): Observable<UserDTO> {
-    return this.http.put<UserDTO>(API_URL + `/updateUser`, user, {
+  updateUser(idUser: any, user: Object, token: any): Observable<UserDTO> {
+    return this.http.put<UserDTO>(API_URL + `/updateUser?idUser=${idUser}`, user, {
       headers: {
         Authorization: `Bearer ${token}`,
       }

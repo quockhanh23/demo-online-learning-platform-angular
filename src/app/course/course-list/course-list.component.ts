@@ -4,7 +4,7 @@ import {PageCourse} from "../../model/pageCourse";
 import {Course} from "../../model/course";
 import {LessonService} from "../../service/lesson.service";
 import {Lesson} from "../../model/lesson";
-import {checkRole} from "../../app.component";
+import {checkRole, starIcons} from "../../app.component";
 import {AdminService} from "../../service/admin.service";
 import {PageUser} from "../../model/page-user";
 import {UserDTO} from "../../model/user-dto";
@@ -21,7 +21,7 @@ export class CourseListComponent implements OnInit {
   pageCourse?: PageCourse
   course?: Course
   sizeLessons = 0
-  first3Item?: Lesson[]
+  previewLessons: Lesson[] = []
   currentPage?: number = 0;
   currentPageAddOne?: number = 1;
   previousPageNumber?: number = 1;
@@ -31,7 +31,6 @@ export class CourseListComponent implements OnInit {
   roles?: any
   idUserLogin?: any
   role?: any
-  chunks: any[] = [];
   pageUser?: PageUser
   userDTOs?: UserDTO[]
   completeCourses?: CompleteCourse[]
@@ -52,6 +51,8 @@ export class CourseListComponent implements OnInit {
   }
 
   checkCompleteCourse(course: any) {
+    // Khách chưa đăng nhập thì không có tiến độ học
+    if (this.idUserLogin == null) return
     this.summaryService.checkCompleteCourse(this.idUserLogin).subscribe(rs => {
       this.completeCourses = rs
       if (this.completeCourses != null) {
@@ -70,6 +71,8 @@ export class CourseListComponent implements OnInit {
   }
 
   getAllUserByRole() {
+    // API bắt buộc idUserLogin: khách chưa đăng nhập thì không gọi (tránh gửi idUserLogin=null gây lỗi 500)
+    if (this.idUserLogin == null) return
     this.adminService.getAllUserByRole(this.currentPage, 6, "TEACHER", this.idUserLogin).subscribe(rs => {
       this.pageUser = rs;
       this.userDTOs = this.pageUser?.content;
@@ -95,21 +98,25 @@ export class CourseListComponent implements OnInit {
     })
   }
 
+  stars = starIcons
+
+  // Trang chủ chỉ xem trước vài bài học, danh sách đầy đủ nằm ở trang chi tiết khóa học
+  readonly PREVIEW_LESSONS = 6
+
   getAllLessonByCourse(page: any, size: any, idCourse: any, searchText: string) {
-    this.first3Item = []
+    this.previewLessons = []
+    this.sizeLessons = 0
     this.lessonService.getAllLessonByCourseList(idCourse, searchText).subscribe(rs => {
-      this.sizeLessons = rs?.length;
-      if (rs.length >= 3) {
-        this.first3Item = [rs[0], rs[1], rs[2]];
-      } else {
-        this.first3Item = rs;
-        return;
-      }
-      const remain = rs.slice(3);
-      for (let i = 0; i < remain.length; i += 3) {
-        this.chunks.push(remain.slice(i, i + 3));
-      }
+      this.sizeLessons = rs?.length ?? 0;
+      this.previewLessons = (rs ?? []).slice(0, this.PREVIEW_LESSONS);
     });
+  }
+
+  // Tìm kiếm luôn bắt đầu lại từ trang đầu
+  search() {
+    this.currentPage = 0
+    this.currentPageAddOne = 1
+    this.getAllCourse(0, 8)
   }
 
   previousPage() {
@@ -118,30 +125,16 @@ export class CourseListComponent implements OnInit {
       this.currentPageAddOne = this.currentPage + 1
       this.getAllCourse(this.currentPage, 8);
       this.scrollToTop()
-      if (this.currentPage == 0 || this.currentPage == 1) {
-        this.currentNumber = 2
-        this.previousPageNumber = 1
-        this.nextPageNumber = 3
-      } else {
-        this.currentNumber = this.currentPage + 1
-        this.previousPageNumber = this.currentPage
-        this.nextPageNumber = this.currentPage + 2
-      }
     }
   }
 
   nextPage() {
-    if (this.pageCourse?.content == null || this.pageCourse?.content.length == 0) return
-    if (this.currentPage != null && (this.currentPage + 1)
-      // @ts-ignore
-      * this.pageCourse?.page?.number < this.pageCourse?.page?.totalElements) {
+    const totalPages = this.pageCourse?.page?.totalPages ?? 0
+    if (this.currentPage != null && this.currentPage + 1 < totalPages) {
       this.currentPage++;
       this.currentPageAddOne = this.currentPage + 1
       this.getAllCourse(this.currentPage, 8);
       this.scrollToTop()
-      this.currentNumber = this.currentPage + 1
-      this.previousPageNumber = this.currentPage
-      this.nextPageNumber = this.currentPage + 2
     }
   }
 }

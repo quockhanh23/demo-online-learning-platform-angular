@@ -2,8 +2,9 @@ import {Component, OnInit} from '@angular/core';
 import {UserService} from "../../service/user.service";
 import {FormBuilder, FormControl, FormGroup, Validators} from "@angular/forms";
 import {User} from "../../model/user";
+import {ChangePassword} from "../../model/change-password";
 import {ActivatedRoute} from "@angular/router";
-import {whitespaceValidator} from "../../app.component";
+import {apiErrorMessage, whitespaceValidator} from "../../app.component";
 
 @Component({
   selector: 'app-user-detail',
@@ -24,8 +25,6 @@ export class UserDetailComponent implements OnInit {
   messageErrorUpdateUser?: string
   messageError?: string
   message = ""
-  total = ""
-  urlNextPage = ""
   roles?: any
   isTeacher = false;
   isStudent = false;
@@ -39,6 +38,7 @@ export class UserDetailComponent implements OnInit {
   userUpdateForm: FormGroup = this.formBuilder.group({
     email: new FormControl(this.user?.email),
     fullName: new FormControl(this.user?.fullName),
+    phone: new FormControl(this.user?.phoneNumber),
   });
 
   constructor(private userService: UserService,
@@ -64,22 +64,31 @@ export class UserDetailComponent implements OnInit {
     this.messageError = undefined
     this.userService.getDetailUser(idUser).subscribe(rs => {
       this.user = rs
+      // Điền sẵn thông tin hiện tại vào form cập nhật (form được tạo khi user chưa tải xong)
+      this.userUpdateForm.patchValue({
+        fullName: rs?.fullName,
+        email: rs?.email,
+        phone: rs?.phoneNumber,
+      })
     }, error => {
-      this.messageError = error.error.message
+      this.messageError = apiErrorMessage(error, "Không tải được thông tin người dùng")
     })
   }
 
   changePassword() {
     this.messageErrorChangePassword = undefined
-    let request = {
-      username: this.changePasswordForm.value.username,
+    // Tên field khớp với DTO ChangePassword ở backend
+    let request: ChangePassword = {
+      oldPassword: this.changePasswordForm.value.password,
       newPassword: this.changePasswordForm.value.newPassword,
-      confirmNewPassword: this.changePasswordForm.value.confirmNewPassword
+      confirmPassword: this.changePasswordForm.value.confirmNewPassword
     }
-    this.userService.changePassword(request, this.idUserLogin).subscribe(() => {
+    this.userService.changePassword(this.idUserLogin, request).subscribe(() => {
       this.message = "Đổi mật khẩu thành công!"
+      // Không để lại mật khẩu vừa nhập trên form
+      this.changePasswordForm.reset({password: '', newPassword: '', confirmNewPassword: ''})
     }, error => {
-      this.messageErrorChangePassword = error.error.message
+      this.messageErrorChangePassword = apiErrorMessage(error, "Đổi mật khẩu thất bại")
     })
   }
 
@@ -87,15 +96,15 @@ export class UserDetailComponent implements OnInit {
     this.messageErrorUpdateUser = undefined
     let request = {
       email: this.userUpdateForm.value.email,
-      phone: this.userUpdateForm.value.phone,
+      phoneNumber: this.userUpdateForm.value.phone,
       fullName: this.userUpdateForm.value.fullName,
-      id: this.idUser
     }
-    this.userService.updateUser(request, this.token).subscribe(rs => {
+    // Người dùng chỉ cập nhật thông tin của chính mình
+    this.userService.updateUser(this.idUserLogin, request, this.token).subscribe(rs => {
       this.message = "Thay đổi thông tin thành công!"
       this.user = rs
     }, error => {
-      this.messageErrorUpdateUser = error.error.message
+      this.messageErrorUpdateUser = apiErrorMessage(error, "Cập nhật thông tin thất bại")
     })
   }
 
@@ -109,19 +118,35 @@ export class UserDetailComponent implements OnInit {
     }
   }
 
+  // Chuyển tab thì ẩn thông báo của thao tác trước
+  private clearMessages() {
+    this.message = ""
+    this.messageErrorChangePassword = undefined
+    this.messageErrorUpdateUser = undefined
+  }
+
   toChangePassword() {
+    this.clearMessages();
     this.openInformation = false;
     this.openChangePassword = true;
     this.openUpdateUser = false;
   }
 
   toInformation() {
+    this.clearMessages();
     this.openInformation = true;
     this.openChangePassword = false;
     this.openUpdateUser = false;
   }
 
   toUpdateUser() {
+    this.clearMessages();
+    // Mở lại form thì hiện thông tin đang lưu, bỏ phần đã gõ dở lần trước
+    this.userUpdateForm.patchValue({
+      fullName: this.user?.fullName,
+      email: this.user?.email,
+      phone: this.user?.phoneNumber,
+    })
     this.openUpdateUser = true;
     this.openInformation = false;
     this.openChangePassword = false;

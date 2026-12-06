@@ -1,48 +1,45 @@
 <app-header></app-header>
 <app-title message="Tạo mới khóa học"></app-title>
-<div class="container" style="background-color: whitesmoke;">
-     <span [routerLink]="['/']" style="font-size: 35px; cursor: pointer;"
-           class="material-icons hoverYellowColor">arrow_back</span>
-  <form [formGroup]="courseForm" (ngSubmit)="createCourse()">
-    <div class="row" style="margin-top: 20px">
-      <div class="col-6">
-        <label>Tên khóa học:</label>
-        <input formControlName="courseName" class="form-control" placeholder="Tên khóa học">
-        <span style="font-size: 11px">Tối đa 32 kí tự</span>
-        <br>
-        <label>Mô tả khóa học:</label>
-        <textarea formControlName="courseDescription" class="form-control" placeholder="Mô tả"></textarea>
-        <span style="font-size: 11px">Tối đa 32 kí tự</span>
+<div class="container page">
+  <a class="back-link" [routerLink]="['/']"><span class="material-icons">arrow_back</span>Danh sách khóa học</a>
+
+  <div class="surface form-wide">
+    <div class="surface-header"><h3>Thông tin khóa học</h3></div>
+    <form [formGroup]="courseForm" (ngSubmit)="createCourse()">
+      <div class="form-group">
+        <label>Tên khóa học <span class="text-danger">*</span></label>
+        <input formControlName="courseName" class="form-control" placeholder="Ví dụ: Java cơ bản" [maxlength]="nameMax">
+        <span class="form-hint">Tối đa {{nameMax}} kí tự</span>
       </div>
-      <div class="col-6">
-        <img style="width: 100%; border-radius: 5px" src="../../../assets/image/harvard-university.png">
+      <div class="form-group">
+        <label>Mô tả khóa học</label>
+        <textarea formControlName="courseDescription" class="form-control" rows="4" placeholder="Mô tả ngắn về khóa học"
+                  [maxlength]="descriptionMax"></textarea>
+        <span class="form-hint">{{courseForm.value.courseDescription?.length || 0}}/{{descriptionMax}} kí tự</span>
       </div>
-    </div>
-    <div class="row" style="margin-top: 10px">
-      <div class="col-3">
-        <div style="font-size: 19px">
-          <div>
-            <p>Ngày bắt đầu khóa học:</p>
-            <input formControlName="startDate" type="date">
-          </div>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Ngày bắt đầu <span class="text-danger">*</span></label>
+          <input formControlName="startDate" type="date" class="form-control">
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Ngày kết thúc <span class="text-danger">*</span></label>
+          <input formControlName="endDate" type="date" class="form-control"
+                 [class.is-invalid]="courseForm.errors?.['dateRange']">
         </div>
       </div>
-      <div class="col-3">
-        <div style="font-size: 19px">
-          <div>
-            <p>Ngày kết thúc khóa học:</p>
-            <input formControlName="endDate" type="date">
-          </div>
-        </div>
+      <div *ngIf="courseForm.errors?.['dateRange']" class="invalid-feedback d-block mt-n2 mb-3">
+        Ngày kết thúc phải sau hoặc bằng ngày bắt đầu
       </div>
-      <div class="col-6"></div>
-    </div>
-    <div class="row" style="margin-top: 20px">
-      <div class="col-12">
-        <button [disabled]="!courseForm.valid" style="margin-top: 10px; margin-bottom: 10px" class="btn btn-primary" type="submit">Tạo khóa học
+      <div *ngIf="messageError" class="alert alert-danger">
+        <span class="material-icons">error_outline</span>{{messageError}}
+      </div>
+      <div class="form-actions">
+        <button [disabled]="!courseForm.valid" class="btn btn-primary" type="submit">
+          <span class="material-icons">add</span>Tạo khóa học
         </button>
-        <div style="height: 100px"></div>
+        <button type="button" class="btn btn-light" [routerLink]="['/']">Hủy</button>
       </div>
-    </div>
-  </form>
+    </form>
+  </div>
 </div>

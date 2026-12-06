@@ -40,8 +40,12 @@ import { ModalComponent } from './share/modal/modal.component';
 import { NotificationPageComponent } from './notification/notification-page/notification-page.component';
 import { ProfileComponent } from './user/profile/profile.component';
 
+import {StatusClassPipe, StatusLabelPipe} from "./share/pipes/status.pipe";
+
 @NgModule({
   declarations: [
+    StatusLabelPipe,
+    StatusClassPipe,
     AppComponent,
     DialogComponent,
     HeaderComponent,

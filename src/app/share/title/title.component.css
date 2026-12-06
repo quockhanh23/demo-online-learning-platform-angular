@@ -1,0 +1,12 @@
+.page-hero {
+  background: var(--primary-soft);
+  border-bottom: 1px solid #d3e1f2;
+  padding: 12px 0;
+}
+
+.page-hero-title {
+  margin: 0;
+  color: var(--primary-hover);
+  font-size: 1.25rem;
+  font-weight: 600;
+}

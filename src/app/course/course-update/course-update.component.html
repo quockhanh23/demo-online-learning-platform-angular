@@ -1,49 +1,55 @@
 <app-header></app-header>
 <app-title message="Cập nhật khóa học"></app-title>
-<div class="container" style="background-color: whitesmoke;">
-     <span [routerLink]="['/detailCourse', idCourse]" style="font-size: 35px; cursor: pointer;"
-           class="material-icons hoverYellowColor">arrow_back</span>
-  <form [formGroup]="courseForm" (ngSubmit)="updateCourse()">
-    <div class="row" style="margin-top: 20px">
-      <div class="col-6">
-        <label>Tên khóa học:</label>
-        <input formControlName="courseName" class="form-control" placeholder="Tên khóa học">
-        <span style="font-size: 11px">Tối đa 32 kí tự</span>
-        <br>
-        <label>Mô tả khóa học:</label>
-        <textarea formControlName="courseDescription" class="form-control" placeholder="Mô tả"></textarea>
-        <span style="font-size: 11px">Tối đa 32 kí tự</span>
-      </div>
-      <div class="col-6">
-        <img style="width: 100%; height: 300px; border-radius: 5px" src="{{course?.logo}}" alt="Lỗi ảnh">
-      </div>
-    </div>
-    <div class="row" style="margin-top: 10px">
-      <div class="col-3">
-        <div style="font-size: 19px">
-          <div>
-            <p>Ngày bắt đầu khóa học:</p>
-            <input formControlName="startDate" type="date">
+<div class="container page">
+  <a class="back-link" [routerLink]="['/detailCourse', idCourse]"><span class="material-icons">arrow_back</span>Chi tiết khóa học</a>
+
+  <div class="surface form-wide">
+    <div class="row">
+      <div class="col-lg-7">
+        <div class="surface-header"><h3>Thông tin khóa học</h3></div>
+        <form [formGroup]="courseForm" (ngSubmit)="updateCourse()">
+          <div class="form-group">
+            <label>Tên khóa học</label>
+            <input formControlName="courseName" class="form-control" [maxlength]="nameMax">
+            <span class="form-hint">Tối đa {{nameMax}} kí tự</span>
           </div>
-        </div>
-      </div>
-      <div class="col-3">
-        <div style="font-size: 19px">
-          <div>
-            <p>Ngày kết thúc khóa học:</p>
-            <input formControlName="endDate" type="date">
+          <div class="form-group">
+            <label>Mô tả khóa học</label>
+            <textarea formControlName="courseDescription" class="form-control" rows="4" [maxlength]="descriptionMax"></textarea>
+            <span class="form-hint">{{courseForm.value.courseDescription?.length || 0}}/{{descriptionMax}} kí tự</span>
           </div>
-        </div>
+          <div class="row">
+            <div class="col-md-6 form-group">
+              <label>Ngày bắt đầu</label>
+              <input formControlName="startDate" type="date" class="form-control">
+            </div>
+            <div class="col-md-6 form-group">
+              <label>Ngày kết thúc</label>
+              <input formControlName="endDate" type="date" class="form-control"
+                     [class.is-invalid]="courseForm.errors?.['dateRange']">
+            </div>
+          </div>
+          <div *ngIf="courseForm.errors?.['dateRange']" class="invalid-feedback d-block mt-n2 mb-3">
+            Ngày kết thúc phải sau hoặc bằng ngày bắt đầu
+          </div>
+          <div *ngIf="message" class="alert alert-success">
+            <span class="material-icons">check_circle</span>{{message}}
+          </div>
+          <div *ngIf="messageError" class="alert alert-danger">
+            <span class="material-icons">error_outline</span>{{messageError}}
+          </div>
+          <div class="form-actions">
+            <button [disabled]="!courseForm.valid" class="btn btn-primary" type="submit">
+              <span class="material-icons">save</span>Cập nhật khóa học
+            </button>
+            <button type="button" class="btn btn-light" [routerLink]="['/detailCourse', idCourse]">Hủy</button>
+          </div>
+        </form>
       </div>
-      <div class="col-6"></div>
-    </div>
-    <div class="row" style="margin-top: 20px">
-      <div class="col-12">
-        <button [disabled]="!courseForm.valid" style="margin-top: 10px; margin-bottom: 10px" class="btn btn-primary"
-                type="submit">Cập nhật khóa học
-        </button>
-        <div style="height: 100px"></div>
+      <div class="col-lg-5 mt-4 mt-lg-0">
+        <img class="cover" src="{{course?.logo}}" alt="">
+        <div class="small text-muted mt-2">Ảnh bìa hiện tại</div>
       </div>
     </div>
-  </form>
+  </div>
 </div>

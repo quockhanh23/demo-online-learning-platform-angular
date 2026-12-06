@@ -15,12 +15,12 @@ export class CourseService {
   }
 
   getAllCourse(page: any, size: any, searchText: string): Observable<PageCourse> {
-    return this.http.get<PageCourse>(API_URL + `/getAllCourse?page=${page}&size=${size}&searchText=${searchText}`)
+    return this.http.get<PageCourse>(API_URL + `/getAllCourse?page=${page}&size=${size}&searchText=${encodeURIComponent(searchText ?? "")}`)
   }
 
   getAllCourseByDepartment(page: any, size: any, searchText: string, idDepartment: any): Observable<PageCourse> {
     return this.http.get<PageCourse>(API_URL +
-      `/getAllCourseByDepartment?page=${page}&size=${size}&searchText=${searchText}&idDepartment=${idDepartment}`)
+      `/getAllCourseByDepartment?page=${page}&size=${size}&searchText=${encodeURIComponent(searchText ?? "")}&idDepartment=${idDepartment}`)
   }
 
   registerCourse(idCourse: any, idUserRegister: any): Observable<any> {

@@ -25,6 +25,6 @@ export class TuitionService {
 
   getAllTuitionPage(page: any, size: any, searchText: string, idUserLogin: any): Observable<PageTuition> {
     return this.http.get<PageTuition>(API_URL +
-      `/getAllTuitionPage?idUserLogin=${idUserLogin}&page=${page}&size=${size}&searchText=${searchText}`)
+      `/getAllTuitionPage?idUserLogin=${idUserLogin}&page=${page}&size=${size}&searchText=${encodeURIComponent(searchText ?? "")}`)
   }
 }

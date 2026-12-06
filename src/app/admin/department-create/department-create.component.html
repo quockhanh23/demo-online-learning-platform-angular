@@ -1,32 +1,30 @@
 <app-header></app-header>
 <app-title [message]="title"></app-title>
-<div class="container">
-<span [routerLink]="['/departmentPage']" style="font-size: 35px; cursor: pointer;"
-      class="material-icons hoverYellowColor">arrow_back</span>
-  <div class="row" style="height: 500px; margin-top: 10px">
-    <div class="col-12">
-      <form [formGroup]="departmentForm" (ngSubmit)="createDepartment()">
-        <div class="row align-items-center">
-          <div class="col mt-4">
-            <label style="font-size: 17px">Tên bộ môn:</label>
-            <input type="text" formControlName="username" class="form-control" placeholder="Tên bộ môn *">
-            <span style="font-size: 13px">Tối đa 200 kí tự</span>
-          </div>
-        </div>
-        <div class="row align-items-center">
-          <div class="col mt-4">
-            <label style="font-size: 17px">Mô tả:</label>
-            <textarea type="text" formControlName="username" class="form-control" placeholder="Mô tả nội dung">
-        </textarea>
-            <span style="font-size: 13px">Tối đa 500 kí tự</span>
-          </div>
-        </div>
-        <div class="row align-items-center">
-          <div class="col-3">
-            <button style="margin-bottom: 10px" class="btn btn-primary mt-4" type="submit">Tạo mới</button>
-          </div>
-        </div>
-      </form>
-    </div>
+<div class="container page">
+  <a class="back-link" [routerLink]="['/departmentPage']"><span class="material-icons">arrow_back</span>Danh sách bộ môn</a>
+
+  <div class="surface form-narrow">
+    <div class="surface-header"><h3>Thông tin bộ môn</h3></div>
+    <form [formGroup]="departmentForm" (ngSubmit)="createDepartment()">
+      <div class="form-group">
+        <label>Tên bộ môn <span class="text-danger">*</span></label>
+        <input type="text" formControlName="name" class="form-control" placeholder="Ví dụ: Công nghệ thông tin">
+        <span class="form-hint">Tối đa 200 kí tự</span>
+      </div>
+      <div class="form-group">
+        <label>Mô tả</label>
+        <textarea formControlName="description" class="form-control" rows="4" placeholder="Mô tả nội dung"></textarea>
+        <span class="form-hint">Tối đa 500 kí tự</span>
+      </div>
+      <div *ngIf="messageError" class="alert alert-danger">
+        <span class="material-icons">error_outline</span>{{messageError}}
+      </div>
+      <div class="form-actions">
+        <button [disabled]="!departmentForm.valid" class="btn btn-primary" type="submit">
+          <span class="material-icons">add</span>Tạo mới
+        </button>
+        <button type="button" class="btn btn-light" [routerLink]="['/departmentPage']">Hủy</button>
+      </div>
+    </form>
   </div>
 </div>

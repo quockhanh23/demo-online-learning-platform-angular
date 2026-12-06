@@ -1,0 +1,11 @@
+.row-check {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.row-selected {
+  background: var(--primary-soft);
+}

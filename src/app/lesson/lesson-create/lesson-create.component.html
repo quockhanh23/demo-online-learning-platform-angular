@@ -1,40 +1,45 @@
 <app-header></app-header>
 <app-title message="Tạo bài học mới"></app-title>
-<div class="container" style="background-color: whitesmoke">
-    <span [routerLink]="['/detailCourse', idCourse]" style="font-size: 35px; cursor: pointer;"
-          class="material-icons hoverYellowColor">arrow_back</span>
-  <form [formGroup]="lessonForm" (ngSubmit)="createLesson()">
-    <div class="row" style="margin-top: 10px">
-      <div class="col-3"></div>
-      <div class="col-6">
-        <label>Tên bài học:</label>
-        <input formControlName="lessonName" class="form-control" placeholder="Tên bài học">
-        <span style="font-size: 13px">Tối đa 32 kí tự</span>
-        <div style="margin-top: 30px">
-          <span class="material-icons">upload</span>
+<div class="container page">
+  <a class="back-link" [routerLink]="['/detailCourse', idCourse]"><span class="material-icons">arrow_back</span>Chi tiết khóa học</a>
+
+  <div class="surface form-medium">
+    <div class="surface-header"><h3>Thông tin bài học</h3></div>
+    <form [formGroup]="lessonForm" (ngSubmit)="createLesson()">
+      <div class="form-group">
+        <label>Tên bài học <span class="text-danger">*</span></label>
+        <input formControlName="lessonName" class="form-control" placeholder="Ví dụ: Giới thiệu về biến" maxlength="200">
+        <span class="form-hint">Tối đa 200 kí tự</span>
+      </div>
+
+      <div class="form-group">
+        <label>Video bài học <span class="text-danger">*</span></label>
+        <label class="upload-box">
+          <span class="material-icons">cloud_upload</span>
+          <span><b>Chọn file video</b> để tải lên</span>
           <input type="file" (change)="onFileSelected($event)">
-          <div *ngIf="!checkUploadDone" class="spinner-border text-primary" role="status">
-            <span class="sr-only">Loading...</span>
-          </div>
-          <iframe *ngIf="checkHaveVideo" style="width: 100%; height: 600px"
-                  [src]="video"
-                  title="Video" frameborder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowfullscreen>
-          </iframe>
+        </label>
+        <div *ngIf="!checkUploadDone" class="d-flex align-items-center mt-2 text-muted" style="gap: 8px">
+          <div class="spinner-border spinner-border-sm text-primary" role="status"></div>Đang tải video lên...
         </div>
       </div>
-      <div class="col-3"></div>
-    </div>
-    <div class="row" style="margin-top: 30px">
-      <div class="col-3"></div>
-      <div class="col-6">
-        <button *ngIf="checkHaveVideo" style="margin-top: 10px" class="btn btn-primary" type="submit">Tạo Bài học
-        </button>
-        <button *ngIf="!checkHaveVideo" disabled style="margin-top: 10px" class="btn btn-primary">Tạo Bài học</button>
+
+      <div *ngIf="checkHaveVideo" class="video-frame mb-3">
+        <iframe [src]="video" title="Video" frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+        </iframe>
       </div>
-      <div class="col-3"></div>
-    </div>
-    <div style="height: 350px"></div>
-  </form>
+
+      <div *ngIf="messageError" class="alert alert-danger">
+        <span class="material-icons">error_outline</span>{{messageError}}
+      </div>
+      <div class="form-actions">
+        <button [disabled]="!checkHaveVideo" class="btn btn-primary" type="submit">
+          <span class="material-icons">add</span>Tạo bài học
+        </button>
+        <button type="button" class="btn btn-light" [routerLink]="['/detailCourse', idCourse]">Hủy</button>
+      </div>
+    </form>
+  </div>
 </div>
